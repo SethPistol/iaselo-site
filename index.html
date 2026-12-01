@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>IASELO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="IASELO, le logiciel du parcours opératoire pour les cliniques et hôpitaux : annonce, consultation d'anesthésie, bloc, SSPI, hospitalisation, sortie et télésuivi dans un seul dossier.">
+<link rel="icon" href="img/favicon.png">
+<link rel="canonical" href="https://www.iaselo.fr/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.iaselo.fr/">
+<meta property="og:title" content="IASELO, le logiciel du parcours opératoire">
+<meta property="og:description" content="De l'annonce au suivi à J+30, un seul dossier pour les cliniques et hôpitaux.">
+<meta property="og:image" content="https://www.iaselo.fr/img/journee.webp">
+<meta property="og:locale" content="fr_FR">
+<style>
+@font-face { font-family: 'Geist'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('fonts/geist-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('fonts/geist-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Geist Mono'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Geist Mono'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('fonts/geist-mono-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Mise en page : une ligne de temps du parcours (J-30 → J+30) sert de colonne vertébrale ; chaque section avance d'une étape. */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --ink:#0B1A20; --muted:#4A5D66; --line:#D9E1E6;
+  --petrol:#0F4D5C; --petrol-ink:#FFFFFF; --laurel:#2F9A7F; --laurel-soft:#E3F3EE;
+  --amber:#8F4500; --amber-soft:#FBEFE3; --red:#B21F2A;
+  --band:#0A1016; --band-ink:#E8F1F3; --band-muted:#9FB3BB; --band-line:#22313A;
+  --todo:#FFF4C2; --todo-ink:#5C4400;
+  --f-text:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:14px; --max:1180px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1016; --surface:#111B22; --ink:#E8F1F3; --muted:#9FB3BB; --line:#22313A;
+  --petrol:#7FCAD8; --petrol-ink:#06222A; --laurel:#56C4A6; --laurel-soft:#12302A;
+  --amber:#F0A860; --amber-soft:#2E2113; --red:#FF8A92;
+  --band:#050A0E; --band-ink:#E8F1F3; --band-muted:#9FB3BB; --band-line:#1B2830;
+  --todo:#3A3210; --todo-ink:#FFE38A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1016; --surface:#111B22; --ink:#E8F1F3; --muted:#9FB3BB; --line:#22313A;
+  --petrol:#7FCAD8; --petrol-ink:#06222A; --laurel:#56C4A6; --laurel-soft:#12302A;
+  --amber:#F0A860; --amber-soft:#2E2113; --red:#FF8A92;
+  --band:#050A0E; --band-ink:#E8F1F3; --band-muted:#9FB3BB; --band-line:#1B2830;
+  --todo:#3A3210; --todo-ink:#FFE38A; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-text);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--max);margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(1.9rem,1.3rem + 2vw,2.8rem);font-weight:650}
+h3{font-size:1.2rem;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--petrol)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--laurel);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--laurel);font-weight:500}
+.lead{font-size:1.15rem;color:var(--muted);max-width:62ch}
+section{padding-block:clamp(64px,9vw,112px)}
+.sec-head{display:grid;gap:14px;margin-bottom:44px;max-width:760px}
+.todo{background:var(--todo);color:var(--todo-ink);border-radius:4px;padding:0 .3em;font-size:.92em}
+
+/* Boutons */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 1rem var(--f-text);text-decoration:none;border:1.5px solid transparent;cursor:pointer}
+.btn-primary{background:var(--petrol);color:var(--petrol-ink)}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--petrol)}
+
+/* En-tête */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.brand img{height:34px;width:auto;display:block}
+.brand .dark{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand .light{display:none}:root:not([data-theme="light"]) .brand .dark{display:block}}
+:root[data-theme="dark"] .brand .light{display:none}:root[data-theme="dark"] .brand .dark{display:block}
+.nav{display:flex;gap:24px;margin-left:auto}
+.nav a{color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:500}
+.nav a:hover{color:var(--ink)}
+.top .btn{min-height:42px;padding:0 18px;font-size:.92rem}
+@media (max-width:860px){.nav{display:none}.top .btn{margin-left:auto}}
+
+/* Héros */
+.hero{padding-block:clamp(48px,7vw,88px) 0}
+.hero-grid{display:grid;gap:28px;justify-items:start}
+.hero h1{font-size:clamp(2.4rem,1.2rem + 4.6vw,4.6rem);font-weight:700;letter-spacing:-.035em;max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--petrol)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.proof{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:.92rem;list-style:none;padding:0;margin:4px 0 0}
+.proof li{display:flex;align-items:center;gap:8px}
+.proof li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--laurel)}
+
+/* Ligne du parcours */
+.rail{margin-top:56px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(132px,1fr));min-width:1056px}
+.rail li{position:relative;padding:22px 16px 22px 0;display:grid;gap:4px}
+.rail li::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--petrol);opacity:.18}
+.rail li.on::before{opacity:1}
+.rail .t{font-family:var(--f-mono);font-size:.82rem;color:var(--laurel);font-weight:500}
+.rail b{font-size:.98rem;font-weight:600}
+.rail span{font-size:.85rem;color:var(--muted);line-height:1.4}
+.rail-note{font-size:.8rem;color:var(--muted);margin-top:10px}
+
+/* Capture d'écran */
+.shot{margin:0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:0 30px 60px -30px rgba(11,26,32,.35)}
+.shot .bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-bottom:1px solid var(--line)}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.shot .bar span{margin-left:10px;font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.shot img{display:block;width:100%;height:auto}
+.hero-shot{margin-top:48px}
+.caption{font-size:.8rem;color:var(--muted);margin-top:10px}
+
+/* Trois idées */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.three div{display:grid;gap:10px;align-content:start;border-top:2px solid var(--petrol);padding-top:20px}
+.three p{color:var(--muted)}
+@media (max-width:860px){.three{grid-template-columns:1fr;gap:28px}}
+
+/* Fonctionnalités mises en avant */
+.feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center}
+.feat + .feat{margin-top:96px}
+.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.feat.flip .txt{order:2}
+.feat .txt{display:grid;gap:16px;align-content:start}
+.feat ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.feat li{display:grid;grid-template-columns:20px 1fr;gap:10px;color:var(--muted);font-size:.98rem}
+.feat li::before{content:"";width:10px;height:10px;margin-top:.55em;border:2px solid var(--laurel);border-radius:50%}
+.feat.phone .shot{max-width:340px;justify-self:center;border-radius:28px}
+@media (max-width:900px){.feat,.feat.flip{grid-template-columns:1fr;gap:28px}.feat.flip .txt{order:0}.feat + .feat{margin-top:72px}}
+
+/* Bande sombre « mode bloc » */
+.band{background:var(--band);color:var(--band-ink)}
+.band .lead,.band .feat li{color:var(--band-muted)}
+.band .shot{border-color:var(--band-line);background:#0A1016}
+.band .eyebrow{color:#56C4A6}
+
+/* Métiers */
+.roles{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+.tabs{display:grid;gap:4px;position:sticky;top:92px}
+.tabs button{all:unset;cursor:pointer;padding:12px 16px;border-radius:10px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.tabs button:hover{background:var(--surface);color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 3px 0 0 var(--petrol)}
+.tabs button:focus-visible{outline:3px solid var(--laurel)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(24px,4vw,40px);display:grid;gap:18px}
+.panel ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.panel li{display:grid;gap:2px;padding-top:14px;border-top:1px solid var(--line)}
+.panel li b{font-weight:600}
+.panel li span{color:var(--muted);font-size:.95rem}
+@media (max-width:860px){.roles{grid-template-columns:1fr;gap:20px}.tabs{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}.tabs button{white-space:nowrap;border:1px solid var(--line)}.tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--petrol)}.panel ul{grid-template-columns:1fr}}
+
+/* Interopérabilité */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:grid;gap:14px;align-content:start}
+.card p{color:var(--muted)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--laurel-soft);color:var(--laurel)}
+.pill.wait{background:var(--amber-soft);color:var(--amber)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-family:var(--f-mono);font-size:.82rem;border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--ink)}
+
+/* Sécurité */
+.sec-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.sec-list div{padding:24px 24px 24px 0;border-bottom:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.sec-list p{color:var(--muted);font-size:.96rem}
+@media (max-width:900px){.sec-list{grid-template-columns:1fr}}
+
+/* Déploiement */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;gap:8px;align-content:start}
+.steps li::before{content:"0" counter(s);font-family:var(--f-mono);color:var(--laurel);font-size:.9rem}
+.steps p{color:var(--muted);font-size:.96rem}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* FAQ */
+.faq{display:grid;gap:0;border-top:1px solid var(--line);max-width:860px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 0;font-weight:600;font-size:1.05rem;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--f-mono);color:var(--petrol);font-size:1.3rem;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 22px;color:var(--muted);max-width:70ch}
+
+/* Contact */
+.contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}
+@media (max-width:900px){.contact{grid-template-columns:1fr;gap:32px}}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,4vw,36px)}
+form .full{grid-column:1/-1}
+@media (max-width:560px){form{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-size:.9rem;font-weight:500}
+input,select,textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.check{display:grid;grid-template-columns:22px 1fr;gap:10px;font-weight:400;color:var(--muted);font-size:.88rem;align-items:start}
+.check input{min-height:auto;width:20px;height:20px;margin:2px 0 0;accent-color:var(--petrol)}
+.form-msg{grid-column:1/-1;border-radius:10px;padding:14px 16px;background:var(--laurel-soft);color:var(--ink);font-size:.95rem}
+.contact-aside{display:grid;gap:18px;align-content:start}
+.contact-aside dl{display:grid;gap:14px;margin:8px 0 0}
+.contact-aside dt{font-family:var(--f-mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.contact-aside dd{margin:2px 0 0}
+
+/* Pied de page */
+footer{border-top:1px solid var(--line);padding-block:40px 56px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:20px}
+footer a{color:var(--muted)}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#haut" aria-label="IASELO, retour en haut">
+      <img class="light" src="img/logo.webp" alt="IASELO" width="106" height="34">
+      <img class="dark" src="img/logo-clair.webp" alt="IASELO" width="106" height="34">
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#parcours">Parcours</a>
+      <a href="#metiers">Par métier</a>
+      <a href="#interop">Interopérabilité</a>
+      <a href="#securite">Sécurité</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="btn btn-primary" href="#demo">Demander une démo</a>
+  </div>
+</header>
+
+<main id="haut">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <p class="eyebrow">Logiciel du parcours opératoire</p>
+        <h1>De l'annonce au suivi à J+30, <em>un seul dossier.</em></h1>
+        <p class="lead">IASELO réunit la consultation d'anesthésie, le programme du bloc, la feuille d'anesthésie, la SSPI, l'hospitalisation, la sortie et le télésuivi. Chaque soignant voit ce qui le concerne, le patient prépare son intervention depuis son téléphone.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#demo">Demander une démonstration</a>
+          <a class="btn btn-ghost" href="#parcours">Voir le parcours</a>
+        </div>
+        <ul class="proof">
+          <li>Hébergement certifié HDS en France</li>
+          <li>Conçu dans une clinique chirurgicale, avec ses équipes</li>
+          <li>Poste fixe, tablette au bloc, téléphone</li>
+        </ul>
+      </div>
+
+      <figure class="shot hero-shot">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Ma journée · anesthésiste</span></div>
+        <img src="img/journee.webp" alt="Écran « Ma journée » d'un anesthésiste : patients au bloc et en SSPI, consultations à valider, actions triées par urgence et avancement du parcours de chaque patient." width="1148" height="690">
+      </figure>
+      <p class="caption">Captures réalisées sur l'environnement de démonstration, avec des patients fictifs.</p>
+    </div>
+  </section>
+
+  <section id="parcours" aria-labelledby="parcours-t">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Le parcours</p>
+        <h2 id="parcours-t">Huit étapes, une seule trace</h2>
+        <p class="lead">Chaque étape reprend ce qui a été saisi à la précédente. Plus de ressaisie entre la consultation, le bloc et l'étage, plus de feuille perdue entre deux services.</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="rail" role="region" aria-label="Étapes du parcours" tabindex="0">
+        <ol>
+          <li class="on"><span class="t">J-30</span><b>Annonce</b><span>Le chirurgien programme ; l'intervention se place dans sa vacation.</span></li>
+          <li class="on"><span class="t">J-21</span><b>Préadmission</b><span>Questionnaire, documents et préadmission en ligne par le patient.</span></li>
+          <li class="on"><span class="t">J-15</span><b>Consultation</b><span>Consultation d'anesthésie préremplie, éléments bloquants signalés.</span></li>
+          <li class="on"><span class="t">J-2</span><b>Préparation</b><span>Consentement signé en ligne, prescriptions, convocation par SMS.</span></li>
+          <li class="on"><span class="t">J0 · 08:00</span><b>Bloc</b><span>Check-list HAS, feuille d'anesthésie, traçabilité des produits.</span></li>
+          <li class="on"><span class="t">J0 · 10:25</span><b>SSPI</b><span>Constantes, score de sortie, transmission à l'étage.</span></li>
+          <li class="on"><span class="t">J0 → J+n</span><b>Hospitalisation</b><span>Circuit du médicament au lit, NEWS2, transmissions.</span></li>
+          <li class="on"><span class="t">J+1 → J+30</span><b>Sortie et suivi</b><span>Lettre de liaison, appel ou SMS à J+1, questionnaires de suivi.</span></li>
+        </ol>
+      </div>
+      <p class="rail-note">Chronologie donnée à titre d'exemple : chaque établissement règle ses propres délais.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="pourquoi-t" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="pourquoi-t" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Pourquoi IASELO</h2>
+      <div class="three">
+        <div><h3>Un dossier que tout le monde partage</h3><p>Anesthésistes, chirurgiens, infirmières, secrétariat, pharmacie et direction travaillent sur le même séjour, chacun avec un menu adapté à son métier.</p></div>
+        <div><h3>Un patient qui participe</h3><p>Questionnaire, pièces, consentement et suivi se font depuis un lien sécurisé reçu par SMS ou e-mail, sans application à installer.</p></div>
+        <div><h3>Un bloc piloté sur vos données</h3><p>Les durées d'intervention sont estimées à partir des passages réels de l'établissement, par chirurgien et par acte.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="bloc-t" style="padding-top:0">
+    <div class="wrap">
+      <div class="feat">
+        <div class="txt">
+          <p class="eyebrow">Bloc opératoire</p>
+          <h3 id="bloc-t" style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.2rem)">Un programme qui annonce ses retards avant qu'ils arrivent</h3>
+          <p class="lead">Pour chaque intervention, IASELO calcule la durée médiane observée chez le même chirurgien pour le même acte, avec une fourchette et un niveau de confiance.</p>
+          <ul>
+            <li>Fin de salle estimée et écart avec le programme prévu</li>
+            <li>Occupation prévue de la SSPI et des lits, heure par heure</li>
+            <li>Vacations à libérer, bourse aux créneaux et liste d'attente</li>
+            <li>Plages opératoires par chirurgien, gérées par le cadre de bloc</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Programme du bloc · durées estimées</span></div>
+          <img src="img/bloc.webp" alt="Programme du bloc : pour chaque intervention, durée prévue, durée estimée, confiance et écart en minutes." width="1120" height="840" loading="lazy">
+        </figure>
+      </div>
+
+      <div class="feat flip phone">
+        <figure class="shot">
+          <img src="img/signature.webp" alt="Page patient sur téléphone : signature du consentement d'anesthésie avec le doigt." width="600" height="1206" loading="lazy">
+        </figure>
+        <div class="txt">
+          <p class="eyebrow">Espace patient</p>
+          <h3 style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.2rem)">Le patient arrive préparé</h3>
+          <p class="lead">Un lien reçu par SMS ou e-mail, une vérification par date de naissance, et le patient complète sa part du dossier.</p>
+          <ul>
+            <li>Questionnaire d'anesthésie repris dans la consultation après relecture du médecin</li>
+            <li>Dépôt des ordonnances, bilans et pièces avant la consultation</li>
+            <li>Consentement éclairé signé en ligne, contresigné par l'anesthésiste</li>
+            <li>Rappels automatiques et convocation la veille, sans donnée de santé dans le SMS</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="mode-bloc-t">
+    <div class="wrap">
+      <div class="feat">
+        <div class="txt">
+          <p class="eyebrow">Mode bloc</p>
+          <h2 id="mode-bloc-t">La feuille d'anesthésie pensée pour la tablette</h2>
+          <p class="lead">Un affichage sombre pour la salle, de grandes cibles tactiles, l'heure toujours visible. Le dossier du patient, ses allergies et la consultation restent à un geste.</p>
+          <ul>
+            <li>Constantes saisies à la main ou relevées sur une photo du moniteur, validées valeur par valeur</li>
+            <li>Administrations, stupéfiants et dispositifs implantés tracés sans effacement</li>
+            <li>Antibioprophylaxie et allergies rappelées au bon moment</li>
+            <li>Compte rendu opératoire dicté, puis relu et validé par le chirurgien</li>
+          </ul>
+        </div>
+        <figure class="shot">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Peropératoire · mode sombre</span></div>
+          <img src="img/perop.webp" alt="Écran peropératoire en mode sombre : bandeau patient, étapes du parcours, constantes PA, FC, SpO2, EtCO2 et température." width="1148" height="1020" loading="lazy">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="suivi-t">
+    <div class="wrap">
+      <div class="feat flip">
+        <figure class="shot">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Télésuivi des patients</span></div>
+          <img src="img/telesuivi.webp" alt="Télésuivi : patients suivis après leur sortie, alertes à traiter et étapes de J-7 à J+30." width="1090" height="860" loading="lazy">
+        </figure>
+        <div class="txt">
+          <p class="eyebrow">Après la sortie</p>
+          <h3 id="suivi-t" style="font-size:clamp(1.6rem,1.2rem + 1.4vw,2.2rem)">Le suivi continue jusqu'à J+30</h3>
+          <p class="lead">Les questionnaires partent tout seuls. Une réponse inquiétante remonte en alerte à l'équipe, avec la question du patient.</p>
+          <ul>
+            <li>Parcours RAAC par spécialité, fiches d'éducation</li>
+            <li>SMS à J+1, appel en option, alerte au médecin</li>
+            <li>Résultats rapportés par les patients et expérience patient</li>
+            <li>Fichier prêt pour l'enquête nationale e-Satis</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="metiers" aria-labelledby="metiers-t" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Par métier</p>
+        <h2 id="metiers-t">Chacun son écran, le même dossier</h2>
+        <p class="lead">À la connexion, chaque profil retrouve « Ma journée » : ce qu'il doit faire maintenant, trié par urgence. Les droits suivent le métier.</p>
+      </div>
+      <div class="roles">
+        <div class="tabs" role="tablist" aria-label="Métiers" id="tabs"></div>
+        <div class="panel" role="tabpanel" id="panel" tabindex="0" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="interop" aria-labelledby="interop-t" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Interopérabilité</p>
+        <h2 id="interop-t">S'intègre à ce que vous avez déjà</h2>
+        <p class="lead">IASELO reprend vos données existantes et échange avec vos autres logiciels par des formats standards.</p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Standards et référentiels</h3>
+          <p>API FHIR pour les échanges avec le système d'information, reprise des données d'un logiciel précédent, référentiels officiels mis à jour à chaque version.</p>
+          <div class="chips"><span>FHIR</span><span>HL7</span><span>HPRIM</span><span>CDA</span><span>CSV</span><span>CCAM</span><span>BDPM</span><span>e-Satis</span></div>
+        </div>
+        <div class="card">
+          <h3>Services numériques en santé</h3>
+          <p>Les connecteurs nationaux sont développés. Leur ouverture en production suit l'obtention des autorisations officielles.</p>
+          <div class="tbl">
+            <table>
+              <thead><tr><th scope="col">Service</th><th scope="col">État</th></tr></thead>
+              <tbody>
+                <tr><td>INSi · identité nationale de santé</td><td><span class="pill wait">Homologation à venir</span></td></tr>
+                <tr><td>Pro Santé Connect</td><td><span class="pill wait">Homologation à venir</span></td></tr>
+                <tr><td>DMP · Mon espace santé</td><td><span class="pill wait">Homologation à venir</span></td></tr>
+                <tr><td>Messagerie MSSanté</td><td><span class="pill wait">Homologation à venir</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="securite" aria-labelledby="securite-t" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Sécurité et RGPD</p>
+        <h2 id="securite-t">Des données de santé traitées comme telles</h2>
+        <p class="lead">La protection des données fait partie de la conception, pas d'une option. Votre établissement reste responsable du traitement ; l'éditeur agit comme sous-traitant au sens de l'article 28 du RGPD.</p>
+      </div>
+      <div class="sec-list">
+        <div><h3>Hébergement HDS</h3><p>Application et données hébergées en France chez un hébergeur certifié pour les données de santé.</p></div>
+        <div><h3>Double authentification</h3><p>Code à usage unique en plus du mot de passe, fermeture de session après inactivité, blocage des tentatives répétées.</p></div>
+        <div><h3>Droits par métier</h3><p>Chaque profil n'accède qu'à ce que son rôle exige. Les accès inhabituels sont signalés.</p></div>
+        <div><h3>Traçabilité complète</h3><p>Qui a consulté, modifié ou signé, et quand. Signatures horodatées par le serveur, documents validés verrouillés.</p></div>
+        <div><h3>Messages sans donnée de santé</h3><p>SMS et e-mails ne contiennent qu'un lien sécurisé ; le contenu médical reste dans IASELO.</p></div>
+        <div><h3>Accessibilité</h3><p>Pages patient et espace soignant audités selon le référentiel RGAA, utilisables au clavier et sur petit écran.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="deploiement" aria-labelledby="deploiement-t" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Déploiement</p>
+        <h2 id="deploiement-t">Une installation dédiée à votre établissement</h2>
+        <p class="lead">Chaque établissement dispose de sa propre installation, à son nom et avec son logo sur les documents et les pages patient. Rien à installer sur les postes : IASELO s'ouvre dans le navigateur et s'installe comme une application sur tablette.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Cadrage</h3><p>Salles, spécialités, équipes, circuits et documents de l'établissement.</p></li>
+        <li><h3>Reprise des données</h3><p>Import des patients et du programme depuis votre logiciel actuel, avec relecture avant validation.</p></li>
+        <li><h3>Paramétrage et formation</h3><p>Comptes par métier, protocoles de prescription, modèles de documents. Formation sur un environnement de test.</p></li>
+        <li><h3>Démarrage accompagné</h3><p>Accompagnement des premières journées de bloc, fiche de continuité prête en cas de coupure réseau.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-t" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Questions fréquentes</p>
+        <h2 id="faq-t">Avant de nous appeler</h2>
+      </div>
+      <div class="faq">
+        <details><summary>IASELO remplace-t-il notre logiciel actuel ?</summary><p>IASELO couvre le parcours opératoire de bout en bout, de l'annonce à la facturation des actes. Il peut remplacer un logiciel d'anesthésie ou de bloc, ou fonctionner à côté de votre dossier patient en échangeant par FHIR et HL7.</p></details>
+        <details><summary>IASELO est-il homologué ?</summary><p>Les connecteurs INSi, Pro Santé Connect, DMP et MSSanté sont développés ; les démarches d'autorisation auprès des organismes nationaux sont en cours de préparation. Nous vous indiquons l'état exact de chaque autorisation lors de la démonstration.</p></details>
+        <details><summary>Où sont stockées les données ?</summary><p>En France, chez un hébergeur certifié HDS. Chaque établissement a sa propre installation et sa propre base de données.</p></details>
+        <details><summary>Faut-il installer quelque chose sur les postes ?</summary><p>Non. Un navigateur récent suffit. Sur tablette, IASELO s'installe comme une application pour un accès direct depuis l'écran d'accueil.</p></details>
+        <details><summary>Que se passe-t-il en cas de coupure réseau ?</summary><p>Une fiche de continuité par patient reste disponible pour poursuivre la prise en charge, puis les saisies sont reprises dans le dossier.</p></details>
+        <details><summary>Combien coûte IASELO ?</summary><p>Tarification sur devis, selon la taille de l'établissement et les modules retenus.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" aria-labelledby="demo-t" style="padding-top:0">
+    <div class="wrap contact">
+      <div class="contact-aside">
+        <p class="eyebrow">Démonstration</p>
+        <h2 id="demo-t">Voyez IASELO avec vos propres cas</h2>
+        <p class="lead">Une démonstration en visioconférence ou dans votre établissement, sur un environnement de test avec des patients fictifs.</p>
+        <dl>
+          <div><dt>E-mail</dt><dd><a href="mailto:contact@iaselo.fr">contact@iaselo.fr</a></dd></div>
+        </dl>
+      </div>
+      <form id="form" novalidate>
+        <label>Établissement<input id="f-etab" name="etab" required autocomplete="organization" placeholder="Clinique, hôpital, groupe…"></label>
+        <label>Type d'établissement
+          <select id="f-type" name="type">
+            <option>Clinique privée</option><option>Centre hospitalier</option><option>CHU</option><option>ESPIC</option><option>Groupe d'établissements</option><option>Autre</option>
+          </select>
+        </label>
+        <label>Nom et prénom<input id="f-nom" name="nom" required autocomplete="name"></label>
+        <label>Fonction<input id="f-fonction" name="fonction" placeholder="Directeur, médecin anesthésiste, DSI…"></label>
+        <label>E-mail professionnel<input id="f-mail" name="mail" type="email" required autocomplete="email"></label>
+        <label>Téléphone<input id="f-tel" name="tel" type="tel" autocomplete="tel"></label>
+        <label class="full">Nombre de salles d'opération<input id="f-salles" name="salles" inputmode="numeric" placeholder="Par exemple 6"></label>
+        <label class="full">Votre besoin<textarea id="f-msg" name="msg" placeholder="Logiciel actuel, priorités, calendrier…"></textarea></label>
+        <label class="check full"><input id="f-rgpd" type="checkbox" required><span>J'accepte que ces informations servent uniquement à organiser la démonstration. Elles ne sont ni revendues ni utilisées à d'autres fins. Merci de ne transmettre aucune donnée de patient.</span></label>
+        <div class="full"><button class="btn btn-primary" type="submit">Demander une démonstration</button></div>
+        <p class="form-msg" id="form-msg" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div id="mentions" style="display:grid;gap:6px;max-width:62ch">
+      <p><b>Mentions légales.</b> Site iaselo.fr édité par la société éditrice d'IASELO, en cours d'immatriculation ; raison sociale, siège et numéro SIREN publiés dès l'immatriculation. Contact : contact@iaselo.fr.</p>
+      <p>Hébergement : Clever Cloud SAS, 3 rue de l'Allier, 44000 Nantes, France.</p>
+      <p>Ce site ne dépose aucun cookie de mesure d'audience ni de publicité. Les informations du formulaire servent uniquement à organiser une démonstration.</p>
+    </div>
+    <nav aria-label="Informations légales">
+      <a href="#mentions">Mentions légales</a>
+      <a href="#securite">Confidentialité</a>
+      <a href="#demo">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const ROLES = [
+  {k:"anesthesistes", t:"Anesthésistes", intro:"La consultation, la feuille d'anesthésie et la surveillance dans le même dossier, préremplis à partir de ce que le patient a déjà renseigné.", items:[
+    ["Consultation préremplie","Questionnaire du patient repris après relecture, éléments bloquants cliquables."],
+    ["Contrôle du traitement en cours","Interactions et contre-indications classées par niveau, justification exigée au-delà d'un seuil."],
+    ["Prescriptions préopératoires","Envoyées au patient par lien sécurisé, protocoles partagés de l'établissement."],
+    ["Visite pré-anesthésique","Reprise de la consultation la veille ou le matin même."],
+    ["Feuille d'anesthésie","Constantes, produits, événements, photo du moniteur relue valeur par valeur."],
+    ["SSPI et score de sortie","Graphe de surveillance et transmission à l'étage."]]},
+  {k:"chirurgiens", t:"Chirurgiens", intro:"Programmer, opérer, rédiger et coder sans changer d'outil.", items:[
+    ["Annonce chirurgicale","Le patient est placé dans votre vacation, à confirmer avant toute convocation."],
+    ["Compte rendu opératoire","Dicté, importé depuis un mémo vocal ou un document, puis validé."],
+    ["Codage CCAM","Modificateurs, associations, dépassements d'honoraires par acte."],
+    ["Lettre de liaison","Envoyée à la sortie au patient et au médecin traitant."],
+    ["Mon activité","Actes au bloc et hors bloc, patients présents, codage par lot."],
+    ["Suivi à J+30","Alertes de vos patients opérés après leur sortie."]]},
+  {k:"infirmieres", t:"Infirmières", intro:"Des écrans distincts pour le bloc et pour l'étage, avec ce que chaque poste doit vraiment faire.", items:[
+    ["Ouverture des salles","Check-lists infirmière et anesthésie, signées et tracées."],
+    ["Check-list HAS","Au bloc, avec rappel de l'antibioprophylaxie."],
+    ["Circuit du médicament au lit","Administration tracée, vérification du patient et du produit."],
+    ["Surveillance et NEWS2","Score calculé à la saisie, alerte en cas d'aggravation."],
+    ["Transmission","Relève de service structurée, lisible sur téléphone."],
+    ["Plannings","Consultation en lecture des plannings validés par le cadre."]]},
+  {k:"cadres", t:"Cadres de santé", intro:"Le bloc et les services se pilotent sur des chiffres réels, pas sur des estimations au doigt mouillé.", items:[
+    ["Programme opératoire","Durées estimées, fins de salle, écarts au prévu."],
+    ["Déroulement du jour","Frise de chaque salle à l'heure actuelle, SSPI comprise."],
+    ["Plages opératoires","Vacations par chirurgien générées sur douze semaines."],
+    ["Plannings infirmiers","Bloc et étage, validés par le cadre."],
+    ["Commandes de matériel","Demandes à la pharmacie et suivi des livraisons."],
+    ["Effectifs et risque","Charge prévue de la journée et patients à risque."]]},
+  {k:"secretariat", t:"Secrétariat et admissions", intro:"Moins d'appels, moins de relances, des dossiers complets avant l'arrivée du patient.", items:[
+    ["Préadmission en ligne","Rappels automatiques à J-7, J-3 et J-1."],
+    ["Identité et INS","Identitovigilance, identités approchantes signalées."],
+    ["Lecture de documents","Photo d'un rendez-vous ou d'une ordonnance reprise dans le dossier."],
+    ["Convocations par SMS","Heure d'arrivée calculée sur le programme, envoyée la veille."],
+    ["Accueil téléphonique","Prise des demandes et rappels organisés."],
+    ["Codage transmis","Actes reçus du médecin, prêts pour la facturation."]]},
+  {k:"pharmacie", t:"Pharmacie", intro:"Du livret à la réception des commandes, avec les règles propres aux stupéfiants et aux produits froids.", items:[
+    ["Commandes fournisseurs","Préparées par le préparateur, validées par le pharmacien."],
+    ["Demandes des services","Délivrance tracée jusqu'à la réception dans le service."],
+    ["Stupéfiants et chaîne du froid","Circuits et contrôles dédiés."],
+    ["Lots et stock","Réception par lot, inventaire, cadencier."],
+    ["Référentiel BDPM","Base officielle des médicaments mise à jour à chaque version."],
+    ["Analyse","Suivi par article et suivi des envois."]]},
+  {k:"direction", t:"Direction, DIM et facturation", intro:"Une vue d'ensemble de l'activité et une chaîne de facturation qui part du bloc.", items:[
+    ["Activité et occupation","Salles, lits et SSPI, par jour et par spécialité."],
+    ["Espace DIM","Résumés de séjour, contrôle du codage avant envoi."],
+    ["Facturation","Factures numérotées, retours et rejets, encaissements."],
+    ["Coût du séjour","Estimation par séjour à partir des ressources utilisées."],
+    ["Qualité","Événements indésirables, satisfaction, e-Satis."],
+    ["Droits et traçabilité","Comptes par métier, journal des accès, alertes."]]}
+];
+const tabs = document.getElementById('tabs'), panel = document.getElementById('panel');
+function show(i, focus){
+  [...tabs.children].forEach((b,j)=>{b.setAttribute('aria-selected', j===i); b.tabIndex = j===i?0:-1;});
+  const r = ROLES[i];
+  panel.setAttribute('aria-labelledby','tab-'+r.k);
+  panel.innerHTML = '<h3>'+r.t+'</h3><p class="lead" style="font-size:1.02rem">'+r.intro+'</p><ul>'+
+    r.items.map(([a,b])=>'<li><b>'+a+'</b><span>'+b+'</span></li>').join('')+'</ul>';
+  if (focus) tabs.children[i].focus();
+}
+ROLES.forEach((r,i)=>{
+  const b = document.createElement('button');
+  b.type='button'; b.id='tab-'+r.k; b.setAttribute('role','tab'); b.setAttribute('aria-controls','panel');
+  b.textContent = r.t;
+  b.addEventListener('click',()=>show(i));
+  b.addEventListener('keydown',e=>{
+    const n = ROLES.length; let k=null;
+    if (e.key==='ArrowDown'||e.key==='ArrowRight') k=(i+1)%n;
+    if (e.key==='ArrowUp'||e.key==='ArrowLeft') k=(i-1+n)%n;
+    if (k!==null){e.preventDefault(); show(k,true);}
+  });
+  tabs.appendChild(b);
+});
+show(0);
+
+document.getElementById('form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const f = e.target, msg = document.getElementById('form-msg');
+  const missing = [...f.querySelectorAll('[required]')].filter(x=> x.type==='checkbox' ? !x.checked : !x.value.trim() || (x.type==='email' && !x.checkValidity()));
+  msg.hidden = false;
+  if (missing.length){
+    msg.textContent = 'Il manque : ' + missing.map(x=> x.type==='checkbox' ? 'votre accord' : x.closest('label').firstChild.textContent.trim().toLowerCase()).join(', ') + '.';
+    missing[0].focus(); return;
+  }
+  const v = id => (document.getElementById(id).value || '').trim();
+  const body = ['Établissement : '+v('f-etab')+' ('+v('f-type')+')','Nom : '+v('f-nom'),'Fonction : '+v('f-fonction'),'E-mail : '+v('f-mail'),'Téléphone : '+v('f-tel'),'Salles d\'opération : '+v('f-salles'),'','Besoin :',v('f-msg')].join('\n');
+  const href = 'mailto:contact@iaselo.fr?subject=' + encodeURIComponent('Demande de démonstration IASELO - ' + v('f-etab')) + '&body=' + encodeURIComponent(body);
+  msg.textContent = 'Votre messagerie va s\'ouvrir avec la demande préremplie : il reste à l\'envoyer. Si rien ne s\'ouvre, écrivez-nous à contact@iaselo.fr.';
+  location.href = href;
+});
+</script>
+
+</body>
+</html>

@@ -6,7 +6,7 @@
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>IASELO</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="IASELO, le logiciel du parcours opératoire pour les cliniques et hôpitaux : annonce, consultation d'anesthésie, bloc, SSPI, hospitalisation, sortie et télésuivi dans un seul dossier.">
+<meta name="description" content="IASELO, le logiciel du parcours opératoire pour les cliniques et hôpitaux : annonce, consultation d'anesthésie, bloc, SSPI, hospitalisation, sortie et télésuivi dans un seul dossier. Programmé par des médecins, pour des médecins.">
 <link rel="icon" href="img/favicon.png">
 <link rel="canonical" href="https://www.iaselo.fr/">
 <meta property="og:type" content="website">
@@ -144,6 +144,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* Bande sombre « mode bloc » */
 .band{background:var(--band);color:var(--band-ink)}
+.medecins{border-left:4px solid var(--laurel);padding:6px 0 6px clamp(18px,3vw,32px);display:grid;gap:14px;max-width:820px}
+.medecins h2{font-size:clamp(1.7rem,1rem + 2.6vw,2.6rem);letter-spacing:-.02em}
+.tarif{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,4vw,40px)}
+.tarif .prix{display:grid;gap:6px}
+.tarif .apartir{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--laurel);font-weight:500}
+.tarif .montant{font-size:clamp(2.2rem,1.4rem + 3vw,3.4rem);font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--petrol)}
+.tarif .unite{color:var(--muted);font-size:1rem}
+.tarif ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.tarif li{display:grid;grid-template-columns:20px 1fr;gap:10px;color:var(--muted)}
+.tarif li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--laurel);margin-top:.55em}
+@media (max-width:860px){.tarif{grid-template-columns:1fr;gap:24px}}
 .band .lead,.band .feat li{color:var(--band-muted)}
 .band .shot{border-color:var(--band-line);background:#0A1016}
 .band .eyebrow{color:#56C4A6}
@@ -238,6 +249,7 @@ footer a{color:var(--muted)}
       <a href="#metiers">Par métier</a>
       <a href="#interop">Interopérabilité</a>
       <a href="#securite">Sécurité</a>
+      <a href="#tarifs">Tarifs</a>
       <a href="#faq">Questions</a>
     </nav>
     <a class="btn btn-primary" href="#demo">Demander une démo</a>
@@ -248,7 +260,7 @@ footer a{color:var(--muted)}
   <section class="hero">
     <div class="wrap">
       <div class="hero-grid">
-        <p class="eyebrow">Logiciel du parcours opératoire</p>
+        <p class="eyebrow">Logiciel du parcours opératoire · Programmé par des médecins, pour des médecins</p>
         <h1>De l'annonce au suivi à J+30, <em>un seul dossier.</em></h1>
         <p class="lead">IASELO réunit la consultation d'anesthésie, le programme du bloc, la feuille d'anesthésie, la SSPI, l'hospitalisation, la sortie et le télésuivi. Chaque soignant voit ce qui le concerne, le patient prépare son intervention depuis son téléphone.</p>
         <div class="cta-row">
@@ -292,6 +304,16 @@ footer a{color:var(--muted)}
         </ol>
       </div>
       <p class="rail-note">Chronologie donnée à titre d'exemple : chaque établissement règle ses propres délais.</p>
+    </div>
+  </section>
+
+  <section id="medecins" aria-labelledby="medecins-t" style="padding-top:0">
+    <div class="wrap">
+      <div class="medecins">
+        <p class="eyebrow">Qui fait IASELO</p>
+        <h2 id="medecins-t">Programmé par des médecins, pour des médecins</h2>
+        <p class="lead">IASELO est conçu et programmé par des médecins en exercice, à partir de ce qu'ils vivent chaque jour en consultation, au bloc et en salle de réveil. Chaque écran a été pensé pour faire gagner du temps au soignant et sécuriser le patient, pas pour remplir un logiciel.</p>
+      </div>
     </div>
   </section>
 
@@ -469,6 +491,31 @@ footer a{color:var(--muted)}
     </div>
   </section>
 
+  <section id="tarifs" aria-labelledby="tarifs-t" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Tarifs</p>
+        <h2 id="tarifs-t">Un abonnement simple, sans frais cachés</h2>
+      </div>
+      <div class="tarif">
+        <div class="prix">
+          <span class="apartir">À partir de</span>
+          <span class="montant">1&nbsp;200&nbsp;€&nbsp;HT</span>
+          <span class="unite">par mois et par établissement</span>
+        </div>
+        <div>
+          <ul>
+            <li>Abonnement calculé selon le nombre de salles d'opération et les modules retenus</li>
+            <li>Compris : hébergement des données de santé en France, mises à jour, assistance et SMS aux patients</li>
+            <li>Possibilité de commencer par un pilote de trois mois</li>
+            <li>Devis détaillé remis après la démonstration, mise en route selon la taille de l'établissement</li>
+          </ul>
+          <p style="margin-top:22px"><a class="btn btn-primary" href="#demo">Demander un devis</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="faq" aria-labelledby="faq-t" style="padding-top:0">
     <div class="wrap">
       <div class="sec-head">
@@ -481,7 +528,7 @@ footer a{color:var(--muted)}
         <details><summary>Où sont stockées les données ?</summary><p>En France, chez un hébergeur certifié HDS. Chaque établissement a sa propre installation et sa propre base de données.</p></details>
         <details><summary>Faut-il installer quelque chose sur les postes ?</summary><p>Non. Un navigateur récent suffit. Sur tablette, IASELO s'installe comme une application pour un accès direct depuis l'écran d'accueil.</p></details>
         <details><summary>Que se passe-t-il en cas de coupure réseau ?</summary><p>Une fiche de continuité par patient reste disponible pour poursuivre la prise en charge, puis les saisies sont reprises dans le dossier.</p></details>
-        <details><summary>Combien coûte IASELO ?</summary><p>Tarification sur devis, selon la taille de l'établissement et les modules retenus.</p></details>
+        <details><summary>Combien coûte IASELO ?</summary><p>À partir de 1&nbsp;200&nbsp;€ HT par mois et par établissement. L'abonnement dépend du nombre de salles d'opération et des modules retenus ; l'hébergement, les mises à jour, l'assistance et les SMS aux patients sont compris. Un devis détaillé vous est remis après la démonstration.</p></details>
       </div>
     </div>
   </section>

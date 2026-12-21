@@ -120,7 +120,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .shot .bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-bottom:1px solid var(--line)}
 .shot .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .shot .bar span{margin-left:10px;font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
-.shot img{display:block;width:100%;height:auto}
+.shot img,.shot video{display:block;width:100%;height:auto}
+.shot video{aspect-ratio:16/9;background:#0A1016}
+#video{position:relative}
+#video .play{position:absolute;left:50%;top:68%;transform:translate(-50%,0);white-space:nowrap;display:inline-flex;align-items:center;gap:14px;padding:14px 26px 14px 16px;border:0;border-radius:999px;background:#2F9A7F;color:#fff;font:600 1.05rem var(--f-text);cursor:pointer;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
+#video .play span{width:34px;height:34px;border-radius:50%;background:#fff;position:relative}
+#video .play span::after{content:"";position:absolute;left:13px;top:10px;border-left:12px solid #2F9A7F;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#video .play:hover{background:#25806A}
+#video.lecture .play{display:none}
+@media (max-width:560px){#video .play{display:none}}
 .hero-shot{margin-top:48px}
 .caption{font-size:.8rem;color:var(--muted);margin-top:10px}
 
@@ -265,7 +273,7 @@ footer a{color:var(--muted)}
         <p class="lead">IASELO réunit la consultation d'anesthésie, le programme du bloc, la feuille d'anesthésie, la SSPI, l'hospitalisation, la sortie et le télésuivi. Chaque soignant voit ce qui le concerne, le patient prépare son intervention depuis son téléphone.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#demo">Demander une démonstration</a>
-          <a class="btn btn-ghost" href="#parcours">Voir le parcours</a>
+          <a class="btn btn-ghost" href="#video">Voir la vidéo (1 min 30)</a>
         </div>
         <ul class="proof">
           <li>Hébergement certifié HDS en France</li>
@@ -274,11 +282,15 @@ footer a{color:var(--muted)}
         </ul>
       </div>
 
-      <figure class="shot hero-shot">
-        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Ma journée · anesthésiste</span></div>
-        <img src="img/journee.webp" alt="Écran « Ma journée » d'un anesthésiste : patients au bloc et en SSPI, consultations à valider, actions triées par urgence et avancement du parcours de chaque patient." width="1148" height="690">
+      <figure class="shot hero-shot" id="video">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>IASELO en 1 min 30 · vidéo de démonstration</span></div>
+        <video controls playsinline preload="none" poster="video/apercu.webp" width="1920" height="1080" aria-label="Vidéo de démonstration d'IASELO : une patiente fictive suivie de l'annonce chirurgicale au suivi après l'intervention.">
+          <source src="video/iaselo-demonstration.mp4" type="video/mp4">
+          <a href="video/iaselo-demonstration.mp4">Télécharger la vidéo de démonstration (MP4)</a>
+        </video>
+        <button type="button" class="play" aria-label="Lire la vidéo de démonstration"><span aria-hidden="true"></span>Lire la vidéo · 1 min 30</button>
       </figure>
-      <p class="caption">Captures réalisées sur l'environnement de démonstration, avec des patients fictifs.</p>
+      <p class="caption">Vidéo et captures réalisées sur l'environnement de démonstration, avec des patients et un établissement fictifs.</p>
     </div>
   </section>
 
@@ -672,5 +684,10 @@ document.getElementById('form').addEventListener('submit', e=>{
 });
 </script>
 
+<script>
+(function(){var f=document.getElementById('video');if(!f)return;var v=f.querySelector('video'),b=f.querySelector('.play');
+b.addEventListener('click',function(){f.classList.add('lecture');v.play();});
+v.addEventListener('play',function(){f.classList.add('lecture');});})();
+</script>
 </body>
 </html>
